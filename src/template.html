@@ -588,39 +588,68 @@ const Lofi = (() => {
       nextTime += STEP; step++;
     }
   }
-  const notify = () => listeners.forEach((fn) => fn(playing));
-  return {
-    supported: !!AC,
-    get playing() { return playing; },
-    onChange(fn) { listeners.add(fn); fn(playing); },
-    async start() {
-      if (!AC || playing) return;
-      if (!ctx) setup();
-      await ctx.resume();
-      playing = true; notify();
+  // "wanted" is the user's choice (on by default, remembered); "playing" is what the speakers do.
+  // Browsers only allow sound after a click or key press, so a wanted song starts on the first one.
+  let wanted = true, starting = null;
+  try { wanted = localStorage.getItem('ccw-music') !== 'off'; } catch { /* storage unavailable */ }
+  const notify = () => listeners.forEach((fn) => fn(wanted));
+  function start() {
+    if (!AC || playing) return Promise.resolve();
+    if (starting) return starting;
+    if (!ctx) setup();
+    const resumed = ctx.resume(); // called right away, while the click is still "fresh"
+    starting = (async () => {
+      try { await Promise.race([resumed, new Promise((r) => setTimeout(r, 400))]); } catch { /* blocked */ }
+      starting = null;
+      if (ctx.state !== 'running' || playing || !wanted) return;
+      playing = true;
       out.gain.cancelScheduledValues(ctx.currentTime);
       out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), ctx.currentTime);
       out.gain.exponentialRampToValueAtTime(0.8, ctx.currentTime + 1.5);
       nextTime = ctx.currentTime + 0.1; step = 0;
       clearInterval(timer); timer = setInterval(tick, 50); tick();
-    },
-    stop() {
-      if (!playing) return;
-      playing = false; notify();
-      clearInterval(timer); timer = null;
-      out.gain.cancelScheduledValues(ctx.currentTime);
-      out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), ctx.currentTime);
-      out.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
-      setTimeout(() => { if (!playing) ctx.suspend(); }, 700);
-    },
-    toggle() { return playing ? this.stop() : this.start(); },
+    })();
+    return starting;
+  }
+  function stop() {
+    if (!playing) return;
+    playing = false;
+    clearInterval(timer); timer = null;
+    out.gain.cancelScheduledValues(ctx.currentTime);
+    out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), ctx.currentTime);
+    out.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+    setTimeout(() => { if (!playing) ctx.suspend(); }, 700);
+  }
+  function setWanted(on) {
+    wanted = on;
+    try { localStorage.setItem('ccw-music', on ? 'on' : 'off'); } catch { /* storage unavailable */ }
+    notify();
+    if (on) start(); else stop();
+  }
+  if (AC) {
+    // First click, tap or key anywhere starts the music (unless it is the mute button itself)
+    const kick = (e) => {
+      if (e.target && e.target.closest && e.target.closest('[data-music]')) return;
+      if (wanted && !playing) start();
+    };
+    for (const type of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(type, kick, { capture: true, passive: true });
+    // Some browsers let a page play right away (autoplay allowed by the user)
+    try { if (wanted && navigator.getAutoplayPolicy && navigator.getAutoplayPolicy('audiocontext') === 'allowed') start(); } catch { /* not supported */ }
+  }
+  return {
+    supported: !!AC,
+    get playing() { return playing; },
+    get wanted() { return wanted; },
+    onChange(fn) { listeners.add(fn); fn(wanted); },
+    start, stop,
+    toggle() { setWanted(!wanted); },
   };
 })();
 const CLAUDE_FM = 'https://clau.de/radio';
 const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
 function musicButton(cls, withLabel) {
-  const b = h('button', { type: 'button', class: cls, 'aria-label': 'Lofi music', title: 'Lofi music (generated in your browser)' });
+  const b = h('button', { type: 'button', class: cls, 'data-music': '', 'aria-label': 'Lofi music', title: 'Lofi music (generated in your browser)' });
   const icon = h('span', { class: 'ico', 'aria-hidden': 'true' }), label = h('span', null);
   b.append(icon); if (withLabel) b.append(label);
   b.addEventListener('click', (e) => { e.stopPropagation(); Lofi.toggle(); });
@@ -677,13 +706,16 @@ add(0, () => {
     rv(h('h1', { class: 'wordmark' }, h('span', null, year), h('span', { class: 'w2' }, 'Wrapped')), 0.25),
     firstName ? rv(h('div', { class: 'who' }, `${firstName}’s year with Claude`), 0.5) : null,
     rv(h('div', { class: 'hint' },
-      Lofi.supported ? (() => {
-        const b = h('button', { type: 'button', class: 'pill' }, h('span', { class: 'ico', 'aria-hidden': 'true' }), 'Start with lofi beats');
-        b.firstChild.innerHTML = ICON_SOUND_ON;
-        b.addEventListener('click', (e) => { e.stopPropagation(); Lofi.start(); go(1); });
+      (() => {
+        const b = h('button', { type: 'button', class: 'pill' }, 'Tap to start');
+        b.addEventListener('click', (e) => { e.stopPropagation(); go(1); });
         return b;
-      })() : null,
-      h('span', null, Lofi.supported ? 'or tap anywhere to start in silence' : 'Tap to start')), 0.9),
+      })(),
+      Lofi.supported ? (() => {
+        const note = h('span');
+        Lofi.onChange((on) => { note.textContent = on ? '♪ With lofi beats · mute with the speaker icon' : 'Music off · turn it on with the speaker icon'; });
+        return note;
+      })() : null), 0.9),
   );
   return s;
 });

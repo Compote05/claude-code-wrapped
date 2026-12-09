@@ -37,7 +37,7 @@ That's it. It scans your history (read-only), writes a single HTML file and open
 
 **A full dashboard** with every number: calendar heatmap, month-by-month API value by model, weekday × hour heatmap, model and project tables, biggest sessions, records, and a *was my plan worth it?* calculator (Pro / Max / custom price).
 
-**Lofi beats** while you tap through, if you want them. The music is generated live in your browser with the Web Audio API: no audio file, no stream, no network. Prefer the real thing? The dashboard links to [Claude FM](https://clau.de/radio), Anthropic's lofi radio (the same link as `/radio` in Claude Code).
+**Lofi beats** while you tap through: they start with your first tap (browsers never allow sound before one). Hit the speaker icon to mute, and the page remembers it next time. The music is generated live in your browser with the Web Audio API: no audio file, no stream, no network. Prefer the real thing? The dashboard links to [Claude FM](https://clau.de/radio), Anthropic's lofi radio (the same link as `/radio` in Claude Code).
 
 **A shareable card**, 9:16 for stories or 1:1 for posts, exported as a PNG. You choose whether it shows your name, the API value and your top project.
 
