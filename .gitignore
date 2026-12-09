@@ -1,0 +1,11 @@
+node_modules/
+# generated reports: they contain your personal stats, never commit them
+claude-code-wrapped-*.html
+claude-code-wrapped-*.json
+/*.html
+/*.json
+!/package.json
+# design references (third-party images, not ours to redistribute)
+reference/
+.DS_Store
+Thumbs.db

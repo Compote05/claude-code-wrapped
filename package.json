@@ -1,0 +1,31 @@
+{
+  "name": "claude-code-wrapped",
+  "version": "1.0.0",
+  "description": "Your year with Claude Code, wrapped. A Spotify Wrapped-style story of your Claude Code usage: tokens, API-equivalent cost, models, projects, tools and more. 100% local, read-only, zero dependencies.",
+  "type": "module",
+  "bin": {
+    "cc-wrapped": "bin/cc-wrapped.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/cc-wrapped.js",
+    "demo": "node bin/cc-wrapped.js --demo"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "wrapped",
+    "stats",
+    "usage",
+    "tokens"
+  ],
+  "license": "MIT"
+}
