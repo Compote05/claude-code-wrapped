@@ -7,10 +7,12 @@
 ![Story slides](assets/story.png)
 
 ```bash
-npx github:Compote05/claude-code-wrapped
+npx --allow-git=root github:Compote05/claude-code-wrapped
 ```
 
 That's it. It scans your history (read-only), writes a single HTML file and opens it in your browser.
+
+> `--allow-git=root` is needed since npm 12, which blocks installs from GitHub by default. It only allows this package itself to come from Git (it has no dependencies). Older npm versions just print a warning about it.
 
 > No install, no dependencies, no network calls, no account. Everything is computed on your machine and the page works offline.
 
@@ -54,12 +56,12 @@ That's it. It scans your history (read-only), writes a single HTML file and open
 ## Usage
 
 ```bash
-npx github:Compote05/claude-code-wrapped              # this year
-npx github:Compote05/claude-code-wrapped --all        # everything on this machine
-npx github:Compote05/claude-code-wrapped --year 2025  # a given year
+npx --allow-git=root github:Compote05/claude-code-wrapped              # this year
+npx --allow-git=root github:Compote05/claude-code-wrapped --all        # everything on this machine
+npx --allow-git=root github:Compote05/claude-code-wrapped --year 2025  # a given year
 ```
 
-Or clone it:
+Or clone it (works with any npm version, nothing gets installed):
 
 ```bash
 git clone https://github.com/Compote05/claude-code-wrapped
