@@ -1097,6 +1097,7 @@ function roundRect(ctx, x, y, w, hh, r) {
   ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
+const REPO_URL = 'github.com/Compote05/claude-code-wrapped';
 function drawCard(canvas) {
   const story = shareState.format === 'story';
   const W = 1080, H = story ? 1920 : 1080;
@@ -1144,8 +1145,8 @@ function drawCard(canvas) {
       ctx.font = `800 40px ${DISPLAY}`;
       const label = `${name}’s year with Claude`;
       const w = ctx.measureText(label).width + 64;
-      ctx.fillStyle = 'rgba(255,255,255,.6)'; roundRect(ctx, W / 2 - w / 2, 660, w, 70, 35); ctx.fill();
-      ctx.fillStyle = '#141413'; ctx.textAlign = 'center'; ctx.fillText(label, W / 2, 708);
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; roundRect(ctx, W / 2 - w / 2, 684, w, 70, 35); ctx.fill();
+      ctx.fillStyle = '#141413'; ctx.textAlign = 'center'; ctx.fillText(label, W / 2, 732);
     }
     // hero
     ctx.textAlign = 'center';
@@ -1172,8 +1173,8 @@ function drawCard(canvas) {
     ctx.textAlign = 'left'; ctx.fillStyle = '#b0aea5'; ctx.font = `700 26px ${DISPLAY}`; spaced(ctx, 'MY CLAUDE CODE PERSONALITY', x0 + 36, py + 50, 3);
     ctx.fillStyle = '#ec9a78'; fitFont(ctx, R.persona.title, 500, 70, colW * 2 - 30); ctx.fillText(R.persona.title, x0 + 36, py + 120);
     // footer
-    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `700 26px ${DISPLAY}`;
-    spaced(ctx, `CC-WRAPPED · ${periodTitle.toUpperCase()}`, W / 2, H - 70, 4, 'center');
+    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.75)';
+    fitFont(ctx, REPO_URL, 700, 30, W - 160, false, DISPLAY); ctx.fillText(REPO_URL, W / 2, H - 70);
   } else {
     // square
     ctx.fillStyle = '#141413';
@@ -1200,8 +1201,8 @@ function drawCard(canvas) {
       ctx.font = `800 30px ${DISPLAY}`;
       const label = `${name}\u2019s year with Claude`;
       const w = ctx.measureText(label).width + 50;
-      ctx.fillStyle = 'rgba(255,255,255,.6)'; roundRect(ctx, W / 2 - w / 2, 282, w, 54, 27); ctx.fill();
-      ctx.fillStyle = '#141413'; ctx.textAlign = 'center'; ctx.fillText(label, W / 2, 319);
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; roundRect(ctx, W / 2 - w / 2, 298, w, 54, 27); ctx.fill();
+      ctx.fillStyle = '#141413'; ctx.textAlign = 'center'; ctx.fillText(label, W / 2, 335);
     }
     const cells = [{ l: 'Hours', v: hrs(T.activeMs) }, ...stats].slice(0, 6);
     const colW = 290, gap = 40, x0 = 72, y0 = 500, rowH = 170;
@@ -1216,8 +1217,8 @@ function drawCard(canvas) {
     ctx.strokeStyle = 'rgba(236,154,120,.45)'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#b0aea5'; ctx.font = `700 22px ${DISPLAY}`; spaced(ctx, 'MY CLAUDE CODE PERSONALITY', 100, 892, 3);
     ctx.fillStyle = '#ec9a78'; fitFont(ctx, R.persona.title, 500, 60, 600); ctx.fillText(R.persona.title, 100, 950);
-    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = `700 22px ${DISPLAY}`;
-    spaced(ctx, `CC-WRAPPED \u00b7 ${periodTitle.toUpperCase()}`, W - 100, 950, 3, 'right');
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.textAlign = 'center';
+    fitFont(ctx, REPO_URL, 700, 24, W - 160, false, DISPLAY); ctx.fillText(REPO_URL, W / 2, 1036);
   }
 }
 
